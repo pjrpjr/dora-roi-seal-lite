@@ -1,0 +1,18 @@
+name: Enterprise Readiness Pilot (dora-roi-seal-lite)
+description: Request a fixed-fee air-gapped compliance readiness integration
+labels: ["enterprise-pilot"]
+body:
+  - type: input
+    id: org
+    attributes:
+      label: Organization & Jurisdiction
+      placeholder: e.g. EU Financial Institution / High-Risk AI Provider
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Target Audit Window & Scope
+      placeholder: Describe system scope and target regulator/auditor window
+    validations:
+      required: true

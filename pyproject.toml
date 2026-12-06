@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dora-roi-seal-lite"
+version = "0.1.0"
+description = "Pure-stdlib EU DORA Register of Information (B_01/B_02/B_05/B_07) validator featuring exact ISO 17442 Mod-97-10 LEI checksum math, Article 30(2)/(3) Critical/Important Function clause enforcement, exit-plan checks, and bilateral Ed25519 sealing."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+dora-roi-seal = "adapters.eu_dora_ict_roi.dora_roi_seal:main"
+
+[tool.setuptools.packages.find]
+include = ["sovereign_core*", "adapters*"]
