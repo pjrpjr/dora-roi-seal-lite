@@ -1,0 +1,33 @@
+{
+  "mission_id": "MAINLINE-M16-DORA-ROI-SEAL",
+  "repo_url": "https://github.com/pjrpjr/dora-roi-seal-lite.git",
+  "updated_utc": "2026-12-07T06:25:00Z",
+  "model": "gemini-pro-orchestrator-neon",
+  "tests_passed": 28,
+  "tests_total": 28,
+  "external_receipts_sha256": "2b4a62f874865a23899225fb0fdc5f3216137fd1f7601cda76d2cf6ea47684bb",
+  "measured_metrics": {
+    "unittest_passed": 28,
+    "unittest_failed": 0,
+    "unittest_skipped": 0,
+    "unittest_duration_sec": 1.382,
+    "external_pip_dependencies": 0,
+    "cli_demo_exit_code": 0,
+    "cli_verify_exit_code": 0,
+    "cli_demo_cert_id": "EU_DORA_ICT_ROI-4E647707AF38",
+    "cli_demo_roi_merkle_root": "12da9e86bd5b5561007ac18d7d577df9d3f5859db35045d5cc82a7095dcffe09",
+    "tables_validated": [
+      "B_01",
+      "B_02",
+      "B_05",
+      "B_05_02",
+      "B_07"
+    ],
+    "ingestion_formats": [
+      "json",
+      "multi_table_csv"
+    ]
+  },
+  "verdict": "PASS_VERIFIED",
+  "next_wave_action": "Add full EBA ITS (EU) 2024/2956 xBRL-CSV ZIP archive packaging (META-INF/reports.json + parameters.csv) and optional live RFC 3161 TSA responder integration test."
+}
