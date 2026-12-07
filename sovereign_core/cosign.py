@@ -225,6 +225,7 @@ def build_rfc3161_tsq(
     *,
     include_nonce: bool = True,
     include_cert: bool = True,
+    created_at: str | None = None,
 ) -> dict[str, Any]:
     """Generate a real ASN.1 DER RFC 3161 TimeStampReq via native `openssl ts -query`."""
     norm_digest = digest_hex.strip().lower()
@@ -263,7 +264,7 @@ def build_rfc3161_tsq(
         "tsq_sha256": sha256_hex(tsq_bytes),
         "cert_req": bool(include_cert),
         "nonce_hex": nonce_hex,
-        "created_at": utc_now_iso(),
+        "created_at": created_at or utc_now_iso(),
         "tsr_der_b64": None,
         "tsa_url": None,
     }
@@ -414,6 +415,7 @@ def initiate_cosign(
     counterparty_role: str,
     nonce: str = "",
     deterministic_tsq: bool = False,
+    issued_at: str | None = None,
 ) -> dict[str, Any]:
     """Stage 1 of Bilateral Co-Signing: Party 1 signs payload + RFC 3161 TSQ anchor."""
     p_role = sanitize_role(primary_role)
@@ -422,12 +424,14 @@ def initiate_cosign(
 
     payload_bytes = canonical_json(payload)
     payload_hash = sha256_hex(payload_bytes)
+    ts = issued_at or utc_now_iso()
     tsa_anchor = build_rfc3161_tsq(
         payload_hash,
         include_nonce=not deterministic_tsq,
         include_cert=True,
+        created_at=ts,
     )
-    issued_at = utc_now_iso()
+    issued_at = ts
     full_nonce = f"{nonce}|{tsa_anchor['tsq_sha256']}" if nonce else tsa_anchor["tsq_sha256"]
     cert_id = f"{adapter.upper()}-{payload_hash[:12].upper()}"
 
@@ -513,6 +517,7 @@ def countersign_attestation(
     counterparty_role: str,
     counterparty_key_dir: Path,
     require_distinct_keys: bool = True,
+    signed_at: str | None = None,
 ) -> dict[str, Any]:
     """Stage 2 of Bilateral Co-Signing: Independent Party 2 verifies Party 1 and countersigns."""
     ok_primary, reason = _verify_primary_section(pending_cert)
@@ -530,12 +535,12 @@ def countersign_attestation(
         raise ValueError("same_key_self_cosign_forbidden: counterparty key must differ from primary key")
 
     cert = json.loads(json.dumps(pending_cert))
-    signed_at = utc_now_iso()
+    signed_ts = signed_at or utc_now_iso()
     cert["counterparty"] = {
         "role": cp_role,
         "key_fingerprint": fp,
         "pub_key_pem": pub.read_text(encoding="utf-8"),
-        "signed_at": signed_at,
+        "signed_at": signed_ts,
     }
     cp_env = _counterparty_envelope_bytes(cert)
     cert["counterparty"]["envelope_sha256"] = sha256_hex(cp_env)
@@ -555,6 +560,7 @@ def cosign_attestation(
     counterparty_key_dir: Path,
     nonce: str = "",
     deterministic_tsq: bool = False,
+    issued_at: str | None = None,
 ) -> dict[str, Any]:
     """Execute full bilateral dual-key Ed25519 + RFC 3161 TSA co-signing."""
     pending = initiate_cosign(
@@ -566,12 +572,14 @@ def cosign_attestation(
         counterparty_role=counterparty_role,
         nonce=nonce,
         deterministic_tsq=deterministic_tsq,
+        issued_at=issued_at,
     )
     return countersign_attestation(
         pending,
         counterparty_role=counterparty_role,
         counterparty_key_dir=counterparty_key_dir,
         require_distinct_keys=True,
+        signed_at=issued_at,
     )
 
 
